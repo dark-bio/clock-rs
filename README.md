@@ -2,7 +2,7 @@
 
 [![](https://img.shields.io/crates/v/darkbio-clock.svg)](https://crates.io/crates/darkbio-clock)
 [![](https://docs.rs/darkbio-clock/badge.svg)](https://docs.rs/darkbio-clock)
-[![](https://github.com/dark-bio/clock-rs/workflows/tests/badge.svg)](https://github.com/dark-bio/clock-rs/actions/workflows/ci.yml)
+[![](https://github.com/dark-bio/clock-rs/actions/workflows/tests.yml/badge.svg)](https://github.com/dark-bio/clock-rs/actions/workflows/tests.yml)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](https://github.com/dark-bio/clock-rs/blob/main/LICENSE)
 
 This crate provides a clock that tests can stop and advance, with blocking sleeps, condition variables and crossbeam timers that follow it. Code reads monotonic time, wall time and elapsed durations through a `Clock` handle instead of std's time calls. Production passes `Clock::real()`, and tests pass a clock from a `TestClock`, which moves only when the test advances it.

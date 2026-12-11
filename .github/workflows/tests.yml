@@ -1,10 +1,17 @@
 name: tests
 
+# Builds and tests every feature combination on Linux, macOS and Windows. It
+# also runs the loom models and checks formatting, lints, docs and API
+# compatibility with the last release.
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -15,10 +22,11 @@ jobs:
     timeout-minutes: 10 # Stops a model whose schedules grow beyond the budget
     steps:
       - uses: actions/checkout@v7
-      - run: make loom
+
+      - name: Run the loom models
+        run: make loom
 
   test:
-    name: Test on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # A broken wakeup hangs a test instead of failing it
     strategy:
@@ -44,15 +52,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo fmt --all -- --check
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
 
   clippy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cargo install cargo-hack
-      - run: cargo hack clippy --feature-powerset --all-targets --locked -- -D warnings
-      - run: make lint
+
+      - name: Install cargo-hack
+        run: cargo install cargo-hack
+
+      - name: Run clippy on feature combinations
+        run: cargo hack clippy --feature-powerset --all-targets --locked -- -D warnings
+
+      - name: Check the recommended clippy configuration
+        run: make lint
 
   docs:
     runs-on: ubuntu-latest
@@ -60,10 +76,11 @@ jobs:
       RUSTDOCFLAGS: -D warnings
     steps:
       - uses: actions/checkout@v7
-      - run: cargo doc --all-features --no-deps --locked
+
+      - name: Build the docs
+        run: cargo doc --all-features --no-deps --locked
 
   semver:
-    name: Semver on ${{ matrix.feature-group }}
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     strategy:
